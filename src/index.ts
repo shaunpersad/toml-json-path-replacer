@@ -1,6 +1,10 @@
 import { TOMLDocument } from './document.js';
-import { pathId, type JSONPath, type JSONPathKey } from './paths.js';
+import {
+  isIndex, pathId, type JSONPath, type JSONPathKey,
+} from './paths.js';
 import { removePath, setPath } from './set.js';
+
+const BOM = '\uFEFF';
 
 /**
  * Checks the result with the parser, so a bug here surfaces as a clear error
@@ -21,21 +25,28 @@ function assertValid(toml: string, path: JSONPath): void {
  */
 function tomlJSONPathReplacer(
   toml: string,
-  jsonPath: JSONPath,
+  jsonPath: readonly JSONPathKey[],
   value: unknown,
 ): string {
   if (!jsonPath.length) {
     throw new Error('JSON paths cannot be empty.');
   }
+  const badIndex = jsonPath.find((key) => typeof key === 'number' && !isIndex(key));
+  if (badIndex !== undefined) {
+    throw new RangeError(`A number in a path must be an array index (a non-negative integer): ${badIndex}.`);
+  }
   const path = [...jsonPath];
-  const document = new TOMLDocument(toml);
+  // the parser rejects a byte order mark, so it comes off here and goes back on at the end
+  const bom = toml.startsWith(BOM) ? BOM : '';
+  const text = toml.slice(bom.length);
+  const document = new TOMLDocument(text);
   const result = value === undefined
     ? removePath(document, path)
     : setPath(document, path, value);
-  if (result !== toml) {
+  if (result !== text) {
     assertValid(result, path);
   }
-  return result;
+  return bom + result;
 }
 
 export { tomlJSONPathReplacer };

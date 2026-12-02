@@ -175,8 +175,8 @@ database_id = "<DATABASE_ID_1>"
         ]
 
         # table comment top
-        [limits]
-        cpu_ms = 200 # table comment on body
+        [limits] # table comment on key
+        cpu_ms = 200
 
         # db comment top
         [[d1_databases]]
@@ -628,10 +628,12 @@ compatibility_flags = [ "formdata_parser_supports_files", "nodejs_compat" ]
         [ '*/3 * * * *', '0 15 1 * *', '59 23 LW * *' ],
       );
       expect(updatedTOML).toMatchInlineSnapshot(`
-        "crons = [ "*/3 * * * *", "0 15 1 * *", "59 23 LW * *" ]
+        "
+        crons = [ "*/3 * * * *", "0 15 1 * *", "59 23 LW * *" ]
 
         # array
-        compatibility_flags = [ "formdata_parser_supports_files", "nodejs_compat" ]"
+        compatibility_flags = [ "formdata_parser_supports_files", "nodejs_compat" ]    
+        "
       `);
     });
 
@@ -1064,9 +1066,9 @@ cpu_ms = 100 # value
       );
       expect(updatedTOML).toMatchInlineSnapshot(`
         "# table
-        [limits]
+        [limits] # key
         wall_time = 60
-        something = { else = [ { inner = "foo" } ] } # value"
+        something = { else = [ { inner = "foo" } ] }"
       `);
     });
 
@@ -1241,9 +1243,9 @@ cpu_ms = 100 # value
         );
         expect(updatedTOML).toMatchInlineSnapshot(`
           "# nested table
-          [env.production.limits]
+          [env.production.limits] # key
           wall_time = 60
-          something = { else = [ { inner = "foo" } ] } # value"
+          something = { else = [ { inner = "foo" } ] }"
         `);
       });
 
@@ -1489,7 +1491,7 @@ database_id = "my-database-id"
       );
       expect(updatedTOML).toMatchInlineSnapshot(`
         "# table
-        [[d1_databases]]
+        [[d1_databases]] # key
         binding = "DATABASE_1"
         database_name = "database-name-1"
         database_id = "database-id-1""
@@ -1517,7 +1519,7 @@ database_id = "my-database-id"
       );
       expect(updatedTOML2).toMatchInlineSnapshot(`
         "# table
-        [[d1_databases]]
+        [[d1_databases]] # key
         binding = "DATABASE_1"
         database_name = "database-name-1"
         database_id = "database-id-1"
@@ -1764,7 +1766,7 @@ database_id = "my-database-id"
         );
         expect(updatedTOML).toMatchInlineSnapshot(`
           "# nested table
-          [[env.production.d1_databases]]
+          [[env.production.d1_databases]] # key
           binding = "DATABASE_1"
           database_name = "database-name-1"
           database_id = "database-id-1""
@@ -1792,7 +1794,7 @@ database_id = "my-database-id"
         );
         expect(updatedTOML2).toMatchInlineSnapshot(`
           "# nested table
-          [[env.production.d1_databases]]
+          [[env.production.d1_databases]] # key
           binding = "DATABASE_1"
           database_name = "database-name-1"
           database_id = "database-id-1"
@@ -3446,10 +3448,10 @@ database_id = "<DATABASE_ID_1>"
 
         it('removes the last element in a multi-element array', () => {
           const updatedTOML1 = tomlJSONPathReplacer(toml1, ['arr', 2], undefined);
-          expect(updatedTOML1).toMatchInlineSnapshot('"arr = [{a = "b"}, "c", ]"');
+          expect(updatedTOML1).toMatchInlineSnapshot('"arr = [{a = "b"}, "c"]"');
 
           const updatedTOML2 = tomlJSONPathReplacer(toml2, ['arr', 2], undefined);
-          expect(updatedTOML2).toMatchInlineSnapshot('"arr = [ {a = "b"} , "c",  ]"');
+          expect(updatedTOML2).toMatchInlineSnapshot('"arr = [ {a = "b"} , "c" ]"');
 
           const updatedTOML3 = tomlJSONPathReplacer(toml3, ['arr', 2], undefined);
           expect(updatedTOML3).toMatchInlineSnapshot('"arr = [{a = "b"}, "c", ]"');

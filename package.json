@@ -1,6 +1,6 @@
 {
   "name": "toml-json-path-replacer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Use JSON paths to set or remove values in TOML, keeping comments and formatting. Runs in Node.js, Cloudflare Workers, and browsers.",
   "keywords": [
     "toml",
@@ -54,6 +54,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:coverage": "vitest run --project node --coverage",
     "check:package": "publint && attw --pack .",
     "smoke:node": "node scripts/smoke/node.cjs && node scripts/smoke/node.mjs",
     "smoke:browser": "node scripts/smoke/browser.mjs",
@@ -69,6 +70,7 @@
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "fast-check": "^4.11.0",
     "playwright": "^1.65.2",

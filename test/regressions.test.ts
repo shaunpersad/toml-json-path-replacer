@@ -107,6 +107,11 @@ describe('regressions', () => {
       const updated = tomlJSONPathReplacer(toml, ['a', 1], 5);
       expect(parse(updated)).toEqual({ a: [{ x: 1 }, 5] });
     });
+
+    it('turns a table array into an inline array when a non-table is appended', () => {
+      const updated = tomlJSONPathReplacer('[[a]]\nx = 1\n', ['a', 1], 5);
+      expect(updated).toBe('a = [ { x = 1 }, 5 ]\n');
+    });
   });
 
   describe('array indexes', () => {
