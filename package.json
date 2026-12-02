@@ -1,19 +1,21 @@
 {
   "name": "toml-json-path-replacer",
-  "version": "0.3.4",
-  "description": "Use JSON paths to replace values in TOML.",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "scripts": {
-    "build": "tsc",
-    "prepublishOnly": "npm run build",
-    "test": "vitest run src/index.test.ts"
-  },
-  "files": [
-    "dist/*"
+  "version": "1.0.0",
+  "description": "Use JSON paths to set or remove values in TOML, keeping comments and formatting. Runs in Node.js, Cloudflare Workers, and browsers.",
+  "keywords": [
+    "toml",
+    "json",
+    "json path",
+    "edit",
+    "comments",
+    "formatting",
+    "wrangler",
+    "cloudflare-workers",
+    "workerd",
+    "browser"
   ],
-  "author": "Shaun Persad <shaunpersad@gmail.com>",
   "license": "MIT",
+  "author": "Shaun Persad <shaunpersad@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shaunpersad/toml-json-path-replacer.git"
@@ -21,25 +23,62 @@
   "bugs": {
     "url": "https://github.com/shaunpersad/toml-json-path-replacer/issues"
   },
-  "keywords": [
-    "toml",
-    "json",
-    "json path"
+  "homepage": "https://github.com/shaunpersad/toml-json-path-replacer#readme",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
   ],
-  "devDependencies": {
-    "@types/lodash.set": "^4.3.9",
-    "@typescript-eslint/eslint-plugin": "^5.9.0",
-    "@typescript-eslint/parser": "^5.9.0",
-    "eslint": "^8.6.0",
-    "eslint-config-airbnb-typescript": "^16.1.0",
-    "eslint-plugin-import": "^2.25.4",
-    "mjscjs": "^1.1.0",
-    "typescript": "^5.8.2",
-    "vitest": "^3.0.9"
+  "sideEffects": false,
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check:package": "publint && attw --pack .",
+    "smoke:node": "node scripts/smoke/node.cjs && node scripts/smoke/node.mjs",
+    "smoke:browser": "node scripts/smoke/browser.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build",
+    "smoke:workerd": "vitest run --config scripts/smoke/vitest.workerd.config.ts"
   },
   "dependencies": {
-    "@iarna/toml": "^2.2.5",
-    "lodash.set": "^4.3.2",
-    "toml-eslint-parser": "^0.10.0"
+    "toml-eslint-parser": "^1.0.3"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "playwright": "^1.65.2",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.7",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }

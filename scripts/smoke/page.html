@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>toml-json-path-replacer smoke test</title>
+<!--
+  The import map stands in for a CDN or bundler. It points bare imports at the
+  installed packages, so the browser loads the dependency's own ESM build.
+-->
+<script type="importmap">
+  {
+    "imports": {
+      "toml-eslint-parser": "/node_modules/toml-eslint-parser/lib/index.mjs",
+      "eslint-visitor-keys": "/node_modules/eslint-visitor-keys/lib/index.js"
+    }
+  }
+</script>
+<pre id="result">running</pre>
+<script type="module">
+  import * as lib from '/dist/index.js';
+  import { runSmoke } from '/scripts/smoke/run.mjs';
+
+  const output = document.getElementById('result');
+  try {
+    const passed = runSmoke(lib);
+    window.smokeResult = { ok: true, passed };
+  } catch (error) {
+    window.smokeResult = { ok: false, error: String(error) };
+  }
+  output.textContent = JSON.stringify(window.smokeResult, null, 2);
+</script>
