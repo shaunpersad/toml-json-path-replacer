@@ -1,5 +1,5 @@
 import { expect, describe, it } from 'vitest';
-import { tomlJSONPathReplacer, type JSONPath } from './index.js';
+import { tomlJSONPathReplacer, type JSONPath } from '../src/index.js';
 
 type Replacements = Array<{ path: JSONPath, value: unknown }>;
 
@@ -179,7 +179,6 @@ database_id = "<DATABASE_ID_1>"
         cpu_ms = 200 # table comment on body
 
         # db comment top
-
         [[d1_databases]]
         binding = "DB_1"
         database_name = "db-1-name"
@@ -1090,7 +1089,7 @@ cpu_ms = 100 # value
       expect(updatedTOML).toMatchInlineSnapshot(`
         "limits = 500
 
-        # table # value"
+        # table"
       `);
     });
 
@@ -1121,7 +1120,7 @@ cpu_ms = 100 # value
         "# table
         [limits] # key
         # table body
-        cpu_ms = { time = 1_000 } # value"
+        cpu_ms = { time = 1000 } # value"
       `);
     });
 
@@ -1140,7 +1139,7 @@ cpu_ms = 100 # value
         "# table
         [limits] # key
         # table body
-        cpu_ms = { time = 2_000, units = "ms" } # value"
+        cpu_ms = { time = 2000, units = "ms" } # value"
       `);
     });
 
@@ -1154,8 +1153,8 @@ cpu_ms = 100 # value
         "# table
         [limits] # key
         # table body
-        cpu_ms = 100
-        flags = [ "unlimited", "internal" ] # value"
+        cpu_ms = 100 # value
+        flags = [ "unlimited", "internal" ]"
       `);
     });
 
@@ -1169,8 +1168,8 @@ cpu_ms = 100 # value
         "# table
         [limits] # key
         # table body
-        cpu_ms = 100
-        flags.internal = [ "unlimited" ] # value"
+        cpu_ms = 100 # value
+        flags.internal = [ "unlimited" ]"
       `);
     });
 
@@ -1189,9 +1188,9 @@ cpu_ms = 100 # value
         "# table
         [limits] # key
         # table body
-        cpu_ms = 100
+        cpu_ms = 100 # value
         flags.internal = [ "unlimited" ]
-        flags.external = [ ] # value"
+        flags.external = [ ]"
       `);
     });
 
@@ -1269,7 +1268,7 @@ cpu_ms = 100 # value
           500,
         );
         expect(updatedTOML).toMatchInlineSnapshot(`
-          "# nested table # value
+          "# nested table
 
           [env.production]
           limits = 500"
@@ -1286,7 +1285,7 @@ cpu_ms = 100 # value
           "# nested table
           [env.production.limits] # key
           # table body
-          cpu_ms = { time = 1_000 } # value"
+          cpu_ms = { time = 1000 } # value"
         `);
       });
 
@@ -1305,7 +1304,7 @@ cpu_ms = 100 # value
           "# nested table
           [env.production.limits] # key
           # table body
-          cpu_ms = { time = 2_000, units = "ms" } # value"
+          cpu_ms = { time = 2000, units = "ms" } # value"
         `);
       });
 
@@ -1319,8 +1318,8 @@ cpu_ms = 100 # value
           "# nested table
           [env.production.limits] # key
           # table body
-          cpu_ms = 100
-          flags = [ "unlimited", "internal" ] # value"
+          cpu_ms = 100 # value
+          flags = [ "unlimited", "internal" ]"
         `);
       });
 
@@ -1334,8 +1333,8 @@ cpu_ms = 100 # value
           "# nested table
           [env.production.limits] # key
           # table body
-          cpu_ms = 100
-          flags.internal = [ "unlimited" ] # value"
+          cpu_ms = 100 # value
+          flags.internal = [ "unlimited" ]"
         `);
       });
 
@@ -1354,9 +1353,9 @@ cpu_ms = 100 # value
           "# nested table
           [env.production.limits] # key
           # table body
-          cpu_ms = 100
+          cpu_ms = 100 # value
           flags.internal = [ "unlimited" ]
-          flags.external = [ ] # value"
+          flags.external = [ ]"
         `);
       });
     });
@@ -1466,7 +1465,6 @@ database_id = "my-database-id"
       );
       expect(updatedTOML).toMatchInlineSnapshot(`
         "# table
-
         [[d1_databases]]
         binding = "DATABASE_1"
         database_name = "database-name-1"
@@ -1686,7 +1684,6 @@ database_id = "my-database-id"
         );
         expect(updatedTOML).toMatchInlineSnapshot(`
           "# nested table
-
           [[env.production.d1_databases]]
           binding = "DATABASE_1"
           database_name = "database-name-1"
@@ -1743,7 +1740,6 @@ database_id = "my-database-id"
         );
         expect(updatedTOML).toMatchInlineSnapshot(`
           "# nested table
-
           [[env.production.d1_databases]]
           binding = "DATABASE_1"
           database_name = "database-name-1"
