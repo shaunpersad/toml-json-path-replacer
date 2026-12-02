@@ -7,6 +7,7 @@
  * onto several lines once they pass 60 characters. Integers have no digit
  * separators.
  */
+import { SourceValue } from './data.js';
 import type { JSONPath, JSONPathKey } from './paths.js';
 import { isPlainObject } from './utils.js';
 
@@ -71,11 +72,31 @@ function serializeDate(value: Date): string {
   if (Number.isNaN(value.getTime())) {
     throw new RangeError('Cannot write an invalid Date to TOML.');
   }
+  const year = value.getUTCFullYear();
+  if (year < 0 || year > 9999) {
+    throw new RangeError(`TOML dates must have a four-digit year: ${year}.`);
+  }
   return value.toISOString();
 }
 
+/** The arrays and objects being written, to stop on a value that contains itself. */
+const inProgress = new Set<object>();
+
+function serializeOnce(value: object, serialize: () => string): string {
+  if (inProgress.has(value)) {
+    throw new TypeError('TOML cannot represent a value that contains itself.');
+  }
+  inProgress.add(value);
+  try {
+    return serialize();
+  } finally {
+    inProgress.delete(value);
+  }
+}
+
 function serializeArray(values: unknown[]): string {
-  const items = values.map((item) => {
+  // Array.from turns holes in a sparse array into undefined, which map would skip
+  const items = Array.from(values).map((item) => {
     if (item === undefined) {
       throw new TypeError('TOML arrays cannot hold undefined.');
     }
@@ -122,14 +143,17 @@ export function serializeValue(value: unknown): string {
     default:
       break;
   }
+  if (value instanceof SourceValue) {
+    return value.text;
+  }
   if (value instanceof Date) {
     return serializeDate(value);
   }
   if (Array.isArray(value)) {
-    return serializeArray(value);
+    return serializeOnce(value, () => serializeArray(value));
   }
   if (isPlainObject(value)) {
-    return serializeInlineTable(value);
+    return serializeOnce(value, () => serializeInlineTable(value));
   }
   throw new TypeError(`TOML cannot represent a value of type ${describeType(value)}.`);
 }
@@ -157,6 +181,10 @@ export type TableKind = 'standard' | 'array';
  */
 export function serializeTable(name: string, value: object, kind: TableKind = 'standard'): string {
   const header = kind === 'array' ? `[[${name}]]` : `[${name}]`;
-  const body = definedEntries(value).map(([key, child]) => serializeKeyValue([key], child));
-  return [header, ...body].join('\n');
+  return [header, ...serializeTableBody(value)].join('\n');
+}
+
+/** The key-value lines of a table, without its header. */
+export function serializeTableBody(value: object): string[] {
+  return definedEntries(value).map(([key, child]) => serializeKeyValue([key], child));
 }

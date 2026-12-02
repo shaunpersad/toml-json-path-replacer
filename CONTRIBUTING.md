@@ -2,6 +2,7 @@
 Building needs the Node.js version in `.nvmrc`. The published package supports the Node.js versions in the `engines` field of `package.json`.
 
 - `npm test` runs the tests on Node.js and inside workerd.
+- `npm run test:coverage` measures coverage on Node.js and fails below the thresholds in `vitest.config.ts`.
 - `npm run lint` and `npm run typecheck` check the code.
 - `npm run build` builds the package into `dist`.
 - `npm run check:package` checks the package exports with publint and Are the Types Wrong.

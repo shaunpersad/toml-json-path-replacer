@@ -6,11 +6,13 @@
  * The index records which way each path is defined, because that decides
  * where new text can go without producing invalid TOML.
  */
-import { getStaticTOMLValue, parseTOML } from 'toml-eslint-parser';
+import { parseTOML } from 'toml-eslint-parser';
 import type {
   TOMLArray, TOMLContentNode, TOMLInlineTable, TOMLKeyValue, TOMLTable, TOMLTopLevelTable,
 } from './ast.js';
+import { documentData } from './data.js';
 import { pathId, startsWith, type JSONPath } from './paths.js';
+import { lineBreakOf } from './text.js';
 
 /** A node whose body is a list of key-value pairs. */
 export type Container =
@@ -61,8 +63,12 @@ export class TOMLDocument {
 
   private readonly entries = new Map<string, Entry>();
 
-  constructor(text: string) {
+  /** The line break for new text. A document built from an edit keeps the one of the original. */
+  readonly lineBreak: string;
+
+  constructor(text: string, lineBreak = lineBreakOf(text)) {
     this.text = text;
+    this.lineBreak = lineBreak;
     // toml-eslint-parser (through 1.0.3) gives an integer 0 at the very end of
     // the input an empty range. A trailing newline avoids that, and it moves no
     // position inside the text.
@@ -82,15 +88,19 @@ export class TOMLDocument {
   unitsWithin(path: JSONPath): Unit[] {
     const selected = this.units
       .filter((unit) => startsWith(unit.path, path))
-      .sort((a, b) => a.node.range[0] - b.node.range[0]);
-    return selected.filter((unit, index) => !selected
-      .slice(0, index)
-      .some((outer) => outer.node.range[1] >= unit.node.range[1]));
+      .sort((a, b) => a.node.range[0] - b.node.range[0] || b.node.range[1] - a.node.range[1]);
+    // sorted by start, a unit is nested when an earlier unit reaches at least as far
+    let reach = -1;
+    return selected.filter((unit) => {
+      const nested = unit.node.range[1] <= reach;
+      reach = Math.max(reach, unit.node.range[1]);
+      return !nested;
+    });
   }
 
-  /** The plain data the document holds, for the cases that rebuild a value. */
+  /** The data the document holds, for the cases that rebuild a value. */
   data(): unknown {
-    return getStaticTOMLValue(this.root);
+    return documentData(this.text, this.root);
   }
 
   private define(path: JSONPath, entry: Entry): void {

@@ -23,6 +23,7 @@ jobs:
       - run: npm run lint
       # Runs the tests on Node.js and inside workerd.
       - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
       - run: npm run check:package
       - run: npm run smoke:workerd

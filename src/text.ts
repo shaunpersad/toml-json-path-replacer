@@ -23,9 +23,21 @@ export function trimBack(text: string, position: number): number {
   return start;
 }
 
-/** An edit that deletes a whole line-based item plus the whitespace before it. */
+/**
+ * An edit that deletes a whole line-based item plus the whitespace before it.
+ * At the top of the document there is nothing before it, so the line break
+ * after it goes instead, unless nothing follows and it is the final newline.
+ */
 export function removeLines(text: string, start: number, end: number): Edit {
-  return { start: trimBack(text, start), end: lineEnd(text, end), text: '' };
+  const from = trimBack(text, start);
+  const to = lineEnd(text, end);
+  const atTop = from === 0 && text.slice(to).trim() !== '';
+  return { start: from, end: atTop ? afterLineBreak(text, to) : to, text: '' };
+}
+
+function afterLineBreak(text: string, position: number): number {
+  const match = /^\r?\n/.exec(text.slice(position));
+  return position + (match?.[0].length ?? 0);
 }
 
 function overlaps(a: Edit, b: Edit): boolean {
@@ -52,13 +64,35 @@ function mergeDeletions(edits: Edit[]): Edit[] {
   }, []);
 }
 
+/** Applies the edits in one pass, so many edits cost no more than one. */
 export function applyEdits(text: string, edits: Edit[]): string {
-  return mergeDeletions(edits)
-    .reverse()
-    .reduce((result, { start, end, text: replacement }) => result.slice(0, start) + replacement + result.slice(end), text);
+  const parts: string[] = [];
+  const end = mergeDeletions(edits).reduce((position, edit) => {
+    parts.push(text.slice(position, edit.start), edit.text);
+    return edit.end;
+  }, 0);
+  parts.push(text.slice(end));
+  return parts.join('');
 }
 
-/** Uses `\r\n` in new text when the document already does. */
-export function matchLineEndings(document: string, text: string): string {
-  return document.includes('\r\n') ? text.replace(/\r?\n/g, '\r\n') : text;
+/** The line break most lines of the document use. A tie goes to `\r\n`, which rarely appears by accident. */
+export function lineBreakOf(document: string): string {
+  const crlf = document.split('\r\n').length - 1;
+  const lf = document.split('\n').length - 1 - crlf;
+  return crlf > 0 && crlf >= lf ? '\r\n' : '\n';
+}
+
+/** Gives new text the line break the document uses. */
+export function withLineBreak(text: string, lineBreak: string): string {
+  return text.replace(/\r?\n/g, lineBreak);
+}
+
+/** The position where the line holding `position` starts. */
+export function lineStart(text: string, position: number): number {
+  return text.lastIndexOf('\n', position - 1) + 1;
+}
+
+/** Replaces each comment with spaces, so a search for commas skips comment text. */
+export function blankComments(text: string): string {
+  return text.replace(/#[^\n]*/g, (comment) => ' '.repeat(comment.length));
 }
